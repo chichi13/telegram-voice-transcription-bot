@@ -119,3 +119,8 @@ tasks/*.txt
 tasks/*.sql
 tasks/tmp_*.py
 alembic/setup.prod.sql
+
+# Local data: voice samples, benchmark results, bot state
+samples/
+benchmarks/
+data/

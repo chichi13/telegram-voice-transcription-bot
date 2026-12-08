@@ -7,3 +7,10 @@ __pycache__
 .git*
 venv/
 .idea/
+samples/
+benchmarks/
+data/
+tests/
+.pytest_cache/
+CLAUDE.md
+.claude/

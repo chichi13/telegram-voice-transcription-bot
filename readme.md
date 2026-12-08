@@ -7,13 +7,13 @@ A Telegram bot that automatically transcribes voice messages into text using Ope
 - Automatic transcription of voice messages to text
 - Support for both groups and private conversations
 - Automatic activation when added to a group
-- Automatic cleanup of temporary files
-- Audio quality optimization before transcription
+- Runs fully locally: the audio never leaves the machine
+- Long voice messages: the text appears progressively, and is split over several messages when needed
+- Groups stay activated after a restart
 
 ## Prerequisites
 
 - Python 3.11+
-- FFmpeg
 - A Telegram bot token (obtained from [@BotFather](https://t.me/botfather))
 
 ## Installation
@@ -27,13 +27,12 @@ git clone https://github.com/[your-username]/telegram-voice-transcription-bot.gi
 cd telegram-voice-transcription-bot
 ```
 
-2. Configure your Telegram token in `config.py` or via environment variable
-
-3. Build and run the container:
+2. Build and run the container, with your Telegram token and a volume for `/data`
+   (it keeps the downloaded Whisper model and the list of activated groups):
 
 ```bash
-docker build -t voice-transcription-bot .
-docker run -d voice-transcription-bot
+docker build -f docker/Dockerfile -t voice-transcription-bot .
+docker run -d -e TELEGRAM_BOT_TOKEN=your-token-here -v transcript-data:/data voice-transcription-bot
 ```
 
 ### Manual Installation
@@ -53,32 +52,26 @@ pip install -r requirements/dev.txt
 pip install -r requirements/prod.txt
 ```
 
-3. Install FFmpeg:
-- On Debian/Ubuntu:
-  ```bash
-  sudo apt-get install ffmpeg
-  ```
-- On macOS:
-  ```bash
-  brew install ffmpeg
-  ```
-
-4. Configure your environment:
+3. Configure your environment:
    - Create a `.env` file in the project root directory
    - Add your Telegram bot token:
      ```bash
      TELEGRAM_BOT_TOKEN=your-token-here
 
-     LOGGING_LEVEL=INFO # Logging level (DEBUG, INFO, WARNING, ERROR)
-     WHISPER_MODEL=large-v3 # Model name (large-v3, base, etc.)
-     WHISPER_DEVICE=cpu # Device (cpu, cuda)
-     WHISPER_COMPUTE_TYPE=int8 # Compute type (int8, fp16, fp32)
-     
-     AUDIO_LANGUAGE=fr # Language code (en, fr, es, etc.)
-     AUDIO_INITIAL_PROMPT=Transcription of a French voice message. # Initial prompt for Whisper
+     ```
+   - Everything else is optional. The most useful settings (see `app/config.py` for the full list):
+     ```bash
+     LOGGING_LEVEL=INFO          # DEBUG, INFO, WARNING, ERROR
+     WHISPER_MODEL=large-v3      # Model name, local folder or Hugging Face repository
+     WHISPER_DEVICE=cpu          # cpu, cuda
+     WHISPER_COMPUTE_TYPE=int8   # int8, float16, float32
+     WHISPER_CPU_THREADS=4       # More threads is not faster (measured)
+     AUDIO_LANGUAGE=fr           # Language code (en, fr, es, etc.)
+     AUDIO_HOTWORDS=             # Names or brands the model should recognise
+     DATA_DIR=data               # Where the list of activated groups is saved
      ```
 
-5. Run the bot:
+4. Run the bot:
 
 ```bash
 python main.py
@@ -101,5 +94,4 @@ python main.py
 ## Technologies Used
 
 - [python-telegram-bot](https://python-telegram-bot.org/) - Framework for Telegram bots
-- [faster-whisper](https://github.com/guillaumekln/faster-whisper) - Optimized implementation of Whisper
-- [pydub](https://github.com/jiaaro/pydub) - Audio manipulation
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) - Optimized implementation of Whisper

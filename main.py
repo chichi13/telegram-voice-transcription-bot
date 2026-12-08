@@ -5,11 +5,21 @@ from app.config import settings
 from app.handlers.voice import handle_voice
 from app.handlers.commands import start_command
 from app.handlers.chat import track_chats
+from app.services.whisper import get_model
 
 def main():
     try:
-        # Configure the application
-        app = Application.builder().token(settings.TELEGRAM_BOT_TOKEN).build()
+        # Load the model before accepting messages
+        get_model()
+
+        # Updates are handled concurrently: a voice message being transcribed
+        # does not delay the reply to the next one
+        app = (
+            Application.builder()
+            .token(settings.TELEGRAM_BOT_TOKEN)
+            .concurrent_updates(True)
+            .build()
+        )
 
         # Add handlers
         app.add_handler(MessageHandler(filters.VOICE, handle_voice))

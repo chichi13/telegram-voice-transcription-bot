@@ -1,4 +1,13 @@
 python-telegram-bot==21.10
-pydub==0.25.1
 faster-whisper==1.1.1
 pydantic-settings==2.7.1
+
+# Dependencies of faster-whisper, pinned to the versions running in production.
+# Left unpinned, a new build installs releases that faster-whisper 1.1.1 does
+# not work with (it fails at import with "No module named 'requests'").
+ctranslate2==4.5.0
+huggingface-hub==0.27.1
+onnxruntime==1.20.1
+av==14.1.0
+tokenizers==0.21.0
+numpy==2.2.2
